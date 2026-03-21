@@ -1,18 +1,10 @@
-const stripesContainer = document.getElementById('stripes-container');
-const numberOfStripes = 29;
-
-for (let i = 0; i < numberOfStripes; i++) {
-    const stripe = document.createElement('div');
-    stripe.className = 'stripe';
-    stripesContainer.appendChild(stripe);
-}
 
 var canvas = document.getElementById('canvas');
 var ctx = canvas.getContext('2d');
 
 var shapes = [];
 var isMobile = window.innerWidth < 768;
-var num = isMobile ? 50 : 150;
+var num = isMobile ? 20 : 45;
 
 var staticXpos;
 var staticYpos;

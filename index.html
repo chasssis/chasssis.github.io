@@ -11,28 +11,46 @@
     <title>chassis</title>
 </head>
 <body>
-  <div>
-    <h1>~ chassis ~</h1>
+  <div id="modalBackdrop" class="modal-backdrop"></div>
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <p id="modalText">~ Welcome ~<br><br>
+                        - Left/Right click to add/remove points.<br>
+                        - Interact with the triangle for github/contact information.<br><br>
+                        ~ Click outside this box to close ~</p>
+    </div>
   </div>
+
   <canvas id="canvas"></canvas>
   <div class="frame">
-    <div class="stripes" id="stripes-container">
-    </div>
     <div class="center">
-        <svg class="polygon">
-            <polygon class="middle" points="68,0 91,0 160,117 46,117 59,93 121,93" />
-            <polygon class="dark" points="68,41 79,59 46,117 160,117 147,160 11,140" />
-            <polygon class="light" points="0,117 68,0 121,93 98,93 68,41 11,140" />
-        </svg>
+      <div class="obj">
+        <a href="mailto:cstevens0005@gmail.com" target="_blank" class="tile"></a>
+        <a href="https://github.com/chasssis" target="_blank" class="tile"></a>
+        <a href="https://www.linkedin.com/in/charles-stevens-86906b22a/" target="_blank" class="tile"></a>
+      </div>
     </div>
   </div>
-  <footer id="footer">
-    <p>
-      ~ <a href="mailto:chassis@courvix.com" target="_blank">Email</a> ~
-      <a href="https://t.me/chassis_gh" target="_blank">Telegram</a> ~
-      <a href="https://github.com/chasssis" target="_blank">Github</a> ~
-    </p>
-  </footer>
   <script type="text/javascript" src="js\main.js"></script>
-</body>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('modal');
+      const backdrop = document.getElementById('modalBackdrop');
+      
+      // Show modal on page load
+      modal.classList.add('show');
+      backdrop.classList.add('show');
+      
+      // Close modal when clicking on backdrop
+      backdrop.addEventListener('click', function() {
+        modal.classList.remove('show');
+        backdrop.classList.remove('show');
+      });
+      
+      // Expose function to change modal text
+      window.setModalText = function(text) {
+        document.getElementById('modalText').textContent = text;
+      };
+    });
+  </script>
 </html>

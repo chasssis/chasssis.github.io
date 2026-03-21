@@ -24,28 +24,15 @@ body {
   margin-top: -200px;
   margin-left: -200px;
   border-radius: 2px;
-  box-shadow: 10px 13px 10px 0 rgba(0,0,0,0.3);
-  background: #ffffffdc;
+  box-shadow: 10px 13px 10px 0 rgba(0,0,0,0.66);
+  background: #e8e8e8dc;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
 }
-.stripes {
-  position: relative;
-  top: -67px;
-  left: -100px;
-  width: 600px;
-  transform: rotate(45deg);
-
-  .stripe {
-    background: #ffffff00; /* makes stripes invisible */
-    width: 600px;
-    height: 3px;
-    margin-bottom: 16px;
-  }
-}
 .center {
   position: absolute;
+  display: flex;
   justify-content: center;
   align-items: center;
   width: 290px;
@@ -53,76 +40,97 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: #353535;
+  background: #4b4b4b;
   border-radius: 3px;
   box-shadow: 8px 10px 15px 0 rgba(0,0,0,0.3);
 }
-.polygon {
+.obj {
+  width: 147px;
+  height: 147px;
   position: absolute;
-  width: 160px;
-  height: 140px;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  margin: auto;
+}
+.tile {
+  background: #dd77ce;
+  position: absolute;
+  width: 154px;
+  height: 154px;
+  -webkit-transform-origin: top center;
+  -webkit-clip-path: polygon(0px 127px, 73px -1px, 133px 103px, 105px 103px, 72px 47px, 13px 149px);
+  clip-path: polygon(0px 127px, 73px -1px, 133px 103px, 105px 103px, 72px 47px, 13px 149px);
+  text-decoration: none;
+  display: block;
+  cursor: pointer;
+  transition: filter 0.3s ease;
+}
+.tile:hover {
+  filter: brightness(0.75);
+}
+.tile:nth-child(2) {
+  background: #73d3d8;
+  -webkit-transform-origin: 86px 92px;
+  transform-origin: 86px 92px;
+  -webkit-transform: rotate(120deg);
+  transform: rotate(120deg);
+}
+.tile:nth-child(3) {
+  background: #e1df7c;
+  -webkit-transform: rotate(-120deg);
+  transform: rotate(-120deg);
+  -webkit-transform-origin: 86px 92px;
+  transform-origin: 86px 92px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 1001;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
 
-  .light {
-    fill: #eee;
-    transition: all .5s ease-in-out;
-  }
-  .middle {
-    fill: #ccc;
-    transition: all .5s ease-in-out;
-  }
-  .dark {
-    fill: #aaa;
-    transition: all .5s ease-in-out;
-  }
-  &:hover {
-    .light {
-      fill: #aaa;
-    }
-    .middle {
-      fill: #eee;
-    }
-    .dark {
-      fill: #ccc;
-    }
-  }
+.modal.show {
+  opacity: 1;
+  visibility: visible;
 }
-h1 {
-  color: #353535;
-  background-color: #eeeeeee0;
-  font-size: 5vh;
-  font-weight: 500;
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
   text-align: center;
-  position: fixed;
-  top: 0;
-  padding-top: 0.5%;
-  padding-bottom: 0.5%;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-  z-index: 1;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #333;
 }
-#footer {
-  position: fixed;
-  bottom: 0%;
-  width: 100%;
-  padding-top: 1%;
-  padding-bottom: 1%;
-  text-align: center;
-  font-size: 3vh;
-  font-weight: 550;
-  white-space: nowrap;
-  background-color: #eeeeeee0;
-  z-index: 2;
-}
-#footer a{
-  text-decoration: none;
-  color: #353535;
-}
+
 @media (max-width: 768px) {
   .frame {
     width: 300px;
@@ -130,19 +138,6 @@ h1 {
     margin-top: -150px;
     margin-left: -150px;
   }
-
-  .stripes {
-    top: -50px;
-    left: -80px;
-    width: 450px;
-  }
-
-  .stripe {
-    width: 450px;
-    height: 2px;
-    margin-bottom: 12px;
-  }
-
   .center {
     width: 210px;
     height: 210px;
@@ -150,8 +145,8 @@ h1 {
   h1 {
     font-size: 4vh;
   }
-
-  #footer {
-    font-size: 2.5vh;
+  .modal-content {
+    max-width: 300px;
+    padding: 20px;
   }
 }
