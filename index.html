@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>chassis — signal</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><polygon points='8,2 14,13 2,13' fill='none' stroke='%23ff7a2f' stroke-width='1.6'/></svg>">
+  <title>[signal] — field study</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><polygon points='8,2 14,13 2,13' fill='none' stroke='%23ffffff' stroke-width='1.6'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,89 +12,117 @@
 </head>
 <body>
 
-  <canvas id="gl"></canvas>
-  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="site-head">
-    <a class="mono brand" href="#">chassis</a>
-    <nav class="mono">
-      <a href="#whoami">whoami</a>
-      <a href="#tooling">tooling</a>
-      <a href="#netrecon">netrecon</a>
-      <a href="#currently">now</a>
-      <a href="#contact">contact</a>
-    </nav>
+    <span class="mono">chassis</span>
+    <span class="mono dim">portfolio</span>
     <span class="mono" id="scroll-readout">000%</span>
   </header>
 
   <main class="page">
 
     <section class="panel hero">
-      <p class="mono kicker" data-reveal>SIGNAL № 001 — PERSPECTIVE</p>
-      <h1 class="display" data-reveal-chars>Impossible,<br><em>from one angle.</em></h1>
+      <p class="mono kicker" data-reveal>№ 001 — [INTRO]</p>
+      <h1 class="display" data-reveal-chars>Work showcase<em></em></h1>
       <p class="mono dim scroll-hint" data-reveal>scroll to descend ↓</p>
     </section>
 
-    <section class="panel" id="whoami">
+    <!-- bio runs as three short beats — no chunk over ~50 words, the art
+         re-emerging between each one -->
+    <section class="panel" id="bio">
       <div class="col">
-        <p class="mono kicker" data-reveal>№ 002 — WHOAMI</p>
-        <h2 class="display md" data-reveal-chars>Offense first,<br>then defense.</h2>
-        <p class="body" data-reveal>
-          chassis — cybersecurity student and builder. I write the attack
-          tooling myself, then sit on the other side of the wire and learn
-          to catch it. Most attacks look impossible right up until you
-          change the angle you're watching from.
+        <p class="mono kicker" data-reveal>№ 002 — [ABOUT]</p>
+        <h2 class="display md" data-reveal-chars>[Bio headline<br>goes here.]</h2>
+        <p class="body">
+          [Bio chunk one — a single opening thought, forty to fifty words at
+          most: who you are and the one-line version of what you do. This is
+          the whole first impression; everything else waits for the next
+          beat of the scroll.]
         </p>
       </div>
     </section>
 
-    <section class="panel right" id="tooling">
+    <section class="panel right">
       <div class="col">
-        <p class="mono kicker" data-reveal>№ 003 — TOOLING</p>
-        <h2 class="display md" data-reveal-chars>Tools I built<br>to learn with.</h2>
+        <p class="body">
+          [Bio chunk two — where you started and what pulled you toward this
+          work. One thought only; the reader gets it in a breath and moves
+          on while the scene turns behind the words.]
+        </p>
+        <p class="body">
+          [Bio chunk three — the concrete middle: tools you reach for, the
+          problems you like best, what you've built so far. Specifics carry
+          more weight than adjectives, and fifty words is plenty of room
+          for three good ones.]
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="col">
+        <p class="body">
+          [Bio chunk four — what you're studying now and the discipline
+          you're building toward. Keep it plain; the mono typeface already
+          does the technical flavor.]
+        </p>
+        <p class="body">
+          [Bio chunk five — close with direction: what you want to be
+          trusted with, and who you're hoping finds this page. The contact
+          section at the bottom of the scroll is the door; this line points
+          to it.]
+        </p>
+      </div>
+    </section>
+
+    <section class="panel right" id="netrecon">
+      <div class="col">
+        <p class="mono kicker" data-reveal>№ 003 — [NETRECON]</p>
+        <h2 class="display md" data-reveal-chars>[Sweep. Probe.<br>Report.]</h2>
         <p class="body" data-reveal>
-          This page is one of them — real geometry rendered live in WebGL,
-          quantized to ASCII by a single fragment shader, with one scrubbed
-          timeline driving the camera. Nothing behind this text is a video.
-          Read the light, write the glyph.
+          [Netrecon description placeholder — the constellation beside this
+          text is running the scanner's playbook as you scroll: a discovery
+          ring sweeps the segment, live hosts light up as it passes, probes
+          walk the edges one by one, and a single finding ends up flagged in
+          magenta. Describe what the real tool does in your own words here.]
         </p>
         <p class="mono ramp" data-reveal>&nbsp;&nbsp;.&nbsp;'&nbsp;:&nbsp;~&nbsp;+&nbsp;=&nbsp;o&nbsp;*&nbsp;%&nbsp;#&nbsp;@</p>
       </div>
     </section>
 
-    <section class="panel" id="netrecon">
+    <section class="panel" id="homelab">
       <div class="col">
-        <p class="mono kicker" data-reveal>№ 004 — NETRECON</p>
-        <h2 class="display md" data-reveal-chars>Sweep. Probe.<br>Report.</h2>
+        <p class="mono kicker" data-reveal>№ 004 — [HOMELAB]</p>
+        <h2 class="display md" data-reveal-chars>[The lab<br>in the valley.]</h2>
         <p class="body" data-reveal>
-          netrecon is a Python/Flask network scanner built localhost-first —
-          it will not touch a target outside your sandbox without an explicit
-          confirmation step. Behind this text it's running its playbook:
-          a discovery pulse sweeps the segment, live hosts light up, probes
-          walk the edges — and a finding gets flagged in pink.
+          [Homelab showcase placeholder — the rack standing on the hills
+          below is yours. Use this space for what it runs and why it exists:
+          the network it serves, the experiments it hosts, what it's taught
+          you. The spec list underneath takes one machine per line.]
         </p>
-      </div>
-    </section>
-
-    <section class="panel right" id="currently">
-      <div class="col">
-        <p class="mono kicker" data-reveal>№ 005 — CURRENTLY</p>
-        <h2 class="display md" data-reveal-chars>Learning to read<br>the wire.</h2>
-        <p class="body" data-reveal>
-          CompTIA Security+ in progress. Building toward blue-team work —
-          detection, triage, the analyst's side of the screen — with a SOC
-          internship in the crosshairs for summer 2026. The tools I break
-          things with are the tools I'm learning to detect.
+        <p class="mono speclist" data-reveal>
+          [node-01 — role / os / hardware]<br>
+          [node-02 — role / os / hardware]<br>
+          [node-03 — role / os / hardware]<br>
+          [network — router / switch / vlans]
         </p>
       </div>
     </section>
 
     <section class="panel outro" id="contact">
-      <p class="mono kicker" data-reveal>№ 006 — END OF TRANSMISSION</p>
-      <h2 class="display" data-reveal-chars><em>Find me</em><br>on the wire.</h2>
-      <p class="mono" data-reveal><a href="https://github.com/chasssis">github.com/chasssis</a></p>
-      <p class="mono dim" data-reveal>LOC: [REDACTED] · lenis · gsap scrolltrigger · three.js · one fragment shader</p>
+      <!-- one pane: flies up from below as a speck, grows to ~45% of the
+           screen, its characters loading in sequentially on arrival -->
+      <div class="load-box">
+        <p class="mono kicker">№ 005 — [CONTACT]</p>
+        <h2 class="display"><em>[Closing]</em><br>[statement.]</h2>
+        <p class="mono contact-links">
+          <a href="#">[github]</a>
+          <a href="#">[email]</a>
+          <a href="#">[elsewhere]</a>
+        </p>
+        <p class="mono dim">lenis · gsap scrolltrigger · three.js · one fragment shader</p>
+      </div>
     </section>
 
   </main>

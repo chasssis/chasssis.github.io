@@ -1,11 +1,9 @@
 :root {
-  --ink: #0b0d09;
-  --bone: #e8e6d8;
-  --bone-dim: #8a897c;
-  --orange: #ff7a2f;
-  --gold: #ffc24b;
-  --pink: #ff5c8a;
-  --grad: linear-gradient(100deg, var(--orange), var(--gold) 45%, var(--pink));
+  --ink: #0a0a0a;
+  --white: #ffffff;
+  --off-white: #e8e8e8;
+  --grey: #b5b5b5;
+  --grey-dim: #8c8c8c;
   --serif: "Instrument Serif", serif;
   --mono: "IBM Plex Mono", monospace;
 }
@@ -17,7 +15,7 @@ html::-webkit-scrollbar { display: none; }
 
 body {
   background: var(--ink);
-  color: var(--bone);
+  color: var(--off-white);
   font-family: var(--mono);
   overflow-x: hidden;
 }
@@ -29,17 +27,6 @@ body {
   height: 100vh;
   display: block;
   z-index: 0;
-}
-
-/* neon wash over the canvas — sits above WebGL, below all content */
-.aurora {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(38vw 30vh at 12% -5%, rgba(255, 122, 47, 0.16), transparent 65%),
-    radial-gradient(42vw 34vh at 96% 8%, rgba(255, 92, 138, 0.13), transparent 65%),
-    radial-gradient(50vw 36vh at 50% 108%, rgba(255, 194, 75, 0.10), transparent 70%);
 }
 
 /* animated film grain over everything, additive so it reads on black */
@@ -73,36 +60,11 @@ body {
   padding: 1.4rem 2rem 2rem;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
-  background: linear-gradient(rgba(11, 13, 9, 0.9), transparent);
-}
-
-.site-head .brand {
-  color: var(--bone);
-  text-decoration: none;
-}
-
-.site-head nav {
-  display: flex;
-  gap: 1.6rem;
-}
-
-.site-head nav a {
-  color: var(--bone-dim);
-  text-decoration: none;
-  transition: color 0.25s;
-}
-
-.site-head nav a:hover { color: var(--bone); }
-
-.site-head nav a.is-active {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: linear-gradient(rgba(10, 10, 10, 0.9), transparent);
 }
 
 .mono { font-family: var(--mono); }
-.dim { color: var(--bone-dim); }
+.dim { color: var(--grey-dim); }
 
 .page { position: relative; z-index: 1; }
 
@@ -111,21 +73,25 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* safe: when content is taller than the panel (long bio on a short
+     phone), align start instead of clipping both ends off-screen */
+  justify-content: safe center;
   padding: 0 clamp(1.5rem, 6vw, 6rem);
 }
 
 .panel.right { align-items: flex-end; text-align: right; }
 .panel.right .col { text-align: left; }
 
-/* scrim behind copy so it stays readable over the busiest glyph fields */
+/* text sits naked on the glyph field — no pools, no blur. the only halo is
+   the single tight glyph-outline below, just enough to cut a letter out of
+   the cell it happens to land on. */
 .col {
+  position: relative;
   max-width: 36rem;
   padding: 2.2rem 2.4rem;
-  background: rgba(11, 13, 9, 0.62);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  border: 1px solid rgba(232, 230, 216, 0.07);
 }
+
+.panel { text-shadow: 0 0 3px var(--ink); }
 
 .hero {
   min-height: 100vh;
@@ -134,25 +100,19 @@ body {
 }
 
 .outro {
+  position: relative;
   min-height: 100vh;
   align-items: center;
   text-align: center;
   justify-content: center;
 }
 
-/* outro copy floats over the terrain glyphs — halo it so it stays legible */
-.outro p {
-  text-shadow: 0 1px 10px rgba(11, 13, 9, 1), 0 0 26px rgba(11, 13, 9, 0.85);
-}
 
 .kicker {
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   margin-bottom: 1.6rem;
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--grey-dim);
 }
 
 .display {
@@ -161,15 +121,13 @@ body {
   font-size: clamp(3.2rem, 9.5vw, 8.5rem);
   line-height: 0.98;
   letter-spacing: -0.01em;
-  text-shadow: 0 2px 28px rgba(11, 13, 9, 0.9);
+  color: var(--off-white);
 }
 
+/* the italic words step up to pure white — the only "accent" is brightness */
 .display em {
   font-style: italic;
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--white);
 }
 
 .display.md { font-size: clamp(2.4rem, 5.5vw, 4.6rem); margin-bottom: 1.8rem; }
@@ -178,7 +136,7 @@ body {
   font-family: var(--mono);
   font-size: 0.95rem;
   line-height: 1.85;
-  color: #bdbcaf;
+  color: var(--grey);
   max-width: 30rem;
 }
 
@@ -186,39 +144,76 @@ body {
   margin-top: 2.2rem;
   font-size: 1.1rem;
   letter-spacing: 0.4em;
-  color: var(--gold);
-  border: 1px solid rgba(255, 122, 47, 0.25);
+  color: var(--off-white);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 0.9rem 1.2rem;
   display: inline-block;
-  background: rgba(11, 13, 9, 0.55);
+  background: rgba(10, 10, 10, 0.55);
 }
 
 .scroll-hint { margin-top: 3rem; font-size: 0.72rem; letter-spacing: 0.2em; }
 
+/* bio chunks: short paragraphs, one thought per beat */
+.col .body + .body { margin-top: 1.2rem; }
+
+.speclist {
+  margin-top: 1.8rem;
+  font-size: 0.8rem;
+  line-height: 2.1;
+  letter-spacing: 0.06em;
+  color: var(--grey-dim);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem 1.8rem;
+}
+
 .outro a {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--white);
   text-decoration: none;
-  border-bottom: 1px solid rgba(255, 92, 138, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   transition: border-color 0.3s;
 }
-.outro a:hover { border-color: var(--pink); }
+.outro a:hover { border-color: var(--white); }
 
-/* reveal machinery — JS wraps words/chars in these */
-[data-reveal] { opacity: 0; transform: translateY(2.2rem); }
+/* reveal machinery — JS wraps words in masked shells and scrubs them in.
+   nothing here hides the copy: with JS off (or failed) the page reads as
+   plain text, all hidden states are applied by the scrub tweens */
 [data-reveal-chars] .word { display: inline-block; overflow: hidden; vertical-align: bottom; }
-[data-reveal-chars] .word > span { display: inline-block; transform: translateY(115%); }
+[data-reveal-chars] .word > span { display: inline-block; }
+
+/* signal load (outro) — churn spans hold 1ch in the mono blocks so the
+   cycling glyphs never reflow the line; serif chars stay inline so the
+   headline keeps its kerning */
+.char { display: inline-block; }
+.mono .char { min-width: 1ch; }
+.display .char { display: inline; min-width: 0; }
+
+/* the flying pane: sized to land at roughly 45% of the screen, centred.
+   whole outro reads a step greyer and a touch translucent by design */
+.load-box {
+  width: clamp(20rem, 46vw, 46rem);
+  opacity: 0.94;
+  will-change: transform;
+}
+.outro,
+.outro .display,
+.outro .display em,
+.outro .kicker,
+.outro a,
+.outro .dim {
+  color: #d8d8d8;
+}
 
 @media (max-width: 640px) {
   .site-head { padding: 1.1rem 1.2rem 1.6rem; font-size: 0.64rem; }
-  .site-head nav { gap: 0.9rem; }
   .col { padding: 1.5rem 1.4rem; }
+  .ramp { font-size: 0.8rem; letter-spacing: 0.18em; } /* fits a 360px viewport */
 }
 
 @media (prefers-reduced-motion: reduce) {
   .grain { animation: none; }
-  [data-reveal] { opacity: 1; transform: none; }
-  [data-reveal-chars] .word > span { transform: none; }
 }

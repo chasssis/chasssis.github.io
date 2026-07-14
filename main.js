@@ -34,7 +34,10 @@ function buildAtlas() {
     ctx.fillText(RAMP[i], i * CELL_PX + CELL_PX / 2, CELL_PX * 0.54);
   }
   const tex = new THREE.CanvasTexture(c);
-  tex.minFilter = THREE.LinearFilter;
+  // glyphs are drawn at 64px but sampled down to ~9px cells — without
+  // mipmaps that 7x undersample aliases dense glyphs into grey smudges
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   return tex;
 }
@@ -46,12 +49,19 @@ renderer.setPixelRatio(1); // ascii quantizes anyway; native DPR is wasted work
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 220);
+// depth fog separates the near knot from the far terrain: the knot sits
+// inside the fog-free zone, the hills dim with distance. during the flyover
+// the roles flip on their own — close hills bright, horizon fading out.
+scene.fog = new THREE.Fog(0x000000, 12, 55);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 250);
 
-const keyLight = new THREE.DirectionalLight(0xffe0b8, 3.4);
+// subtle cyan/magenta duotone: whisper-cyan key, magenta rim. faces pick up
+// a hue by orientation; the key stays near-white so the field reads
+// monochrome until surfaces turn. text/UI stay monochrome.
+const keyLight = new THREE.DirectionalLight(0xcfeaee, 3.2);
 keyLight.position.set(4, 6, 5);
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0xff5c8a, 1.9); // neon pink rim
+const rimLight = new THREE.DirectionalLight(0xf06ad0, 1.55);
 rimLight.position.set(-6, 2, -4);
 scene.add(rimLight);
 scene.add(new THREE.AmbientLight(0xffffff, 0.12));
@@ -66,12 +76,14 @@ const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.7, 0.52, 200, 24), whi
 knot.position.set(0, 0.4, 0);
 scene.add(knot);
 
-/* ---------------------------------------------------------------- terrain */
-const TERRAIN_SEG = 110;
-const terrainGeo = new THREE.PlaneGeometry(70, 70, TERRAIN_SEG, TERRAIN_SEG);
+/* ---------------------------------------------------------------- terrain
+   centered, wide enough that the side edges sit past the fog's reach, and
+   extended toward the camera (z up to +25) so the NEAR edge stays behind
+   every camera position — the mouse parallax pan can't reveal a boundary */
+const terrainGeo = new THREE.PlaneGeometry(140, 97, 170, 115);
 terrainGeo.rotateX(-Math.PI / 2);
 const terrain = new THREE.Mesh(terrainGeo, white);
-terrain.position.set(0, -14, -30);
+terrain.position.set(0, -14, -23.5);
 terrain.frustumCulled = false;
 scene.add(terrain);
 
@@ -96,55 +108,60 @@ function updateTerrain(t) {
     pos.array[i * 3 + 1] = basePos[i * 3 + 1] + hillHeight(x, z, t);
   }
   pos.needsUpdate = true;
-  terrainGeo.computeVertexNormals();
+  // no computeVertexNormals: flatShading derives normals in-shader from
+  // screen-space derivatives, so recomputing the attribute is wasted work
 }
 
-/* -------------------------------------------------------- netrecon scene
-   A little network segment: gold hub, orange hosts, one pink finding.
-   view.scanP (scrubbed 0→1 across the netrecon panel) drives the phases:
-   discovery ring sweeps → hosts pop as it passes → probes walk the edges
-   → the vulnerable host throbs pink. */
+/* ------------------------------------------------------- netrecon cluster
+   A little network segment off to the east of the knot: white hub, grey
+   hosts on a golden-angle spiral with galaxy-style thickness, one magenta
+   finding. view.scanP (scrubbed across the netrecon panel) drives the
+   phases: discovery ring sweeps → hosts pop as it passes → probes walk the
+   edges → the finding pulses with a radar ping. */
 const NET_C = new THREE.Vector3(26, 1, -6);
 const net = new THREE.Group();
 net.position.copy(NET_C);
 scene.add(net);
 
 const hub = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.5, 1),
+  new THREE.IcosahedronGeometry(0.42, 1),
   new THREE.MeshStandardMaterial({
-    color: 0x2a2013, emissive: 0xffc24b, emissiveIntensity: 0.9, flatShading: true,
+    color: 0x16181a, emissive: 0xeef1f2, emissiveIntensity: 0.9, flatShading: true,
   })
 );
 net.add(hub);
 
 const ringMat = new THREE.MeshBasicMaterial({
-  color: 0xff7a2f, transparent: true, opacity: 0, side: THREE.DoubleSide,
+  color: 0xcfeaee, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false,
 });
-const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 48), ringMat);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 6, 64), ringMat);
 ring.rotation.x = Math.PI / 2;
 ring.scale.setScalar(0.001);
 net.add(ring);
 
-const VULN = 7; // this host is the "finding"
+const VULN = 13; // this host is the "finding"
+const HOST_N = 18;
 const hosts = [];
 const edges = [];
-for (let i = 0; i < 11; i++) {
-  const inner = i < 5;
-  const r = inner ? 2.3 : 3.8;
-  const a = (i / (inner ? 5 : 6)) * Math.PI * 2 + (inner ? 0.4 : 1.1);
+for (let i = 0; i < HOST_N; i++) {
+  // golden-angle spiral over three shells; vertical spread tapers with
+  // radius so the disc silhouette holds — thick core, flat rim
+  const shell = i % 3;
+  const r = 1.9 + shell * 1.15 + Math.sin(i * 1.7) * 0.22;
+  const a = i * 2.39996;
   const p = new THREE.Vector3(
     Math.cos(a) * r,
-    Math.sin(i * 2.7) * 0.9,
-    Math.sin(a) * r * 0.8
+    Math.sin(i * 2.1) * (2.2 - r * 0.28),
+    Math.sin(a) * r * 0.85
   );
 
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x241a10,
-    emissive: i === VULN ? 0xff5c8a : 0xff7a2f,
+    color: 0x141618,
+    emissive: i === VULN ? 0xf06ad0 : 0xd6dade, // finding = magenta accent
     emissiveIntensity: 0,
     flatShading: true,
   });
-  const host = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), mat);
+  const host = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), mat);
   host.position.copy(p);
   host.scale.setScalar(0.001);
   host.userData.dist = p.length();
@@ -155,9 +172,9 @@ for (let i = 0; i < 11; i++) {
   const len = p.length();
   const dir = p.clone().normalize();
   const edge = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.045, 0.045, 1, 5),
+    new THREE.CylinderGeometry(0.028, 0.028, 1, 5),
     new THREE.MeshStandardMaterial({
-      color: 0x1a140c, emissive: 0xffc24b, emissiveIntensity: 0.5, flatShading: true,
+      color: 0x101214, emissive: 0xaeb6bc, emissiveIntensity: 0.15, flatShading: true,
     })
   );
   edge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -168,118 +185,215 @@ for (let i = 0; i < 11; i++) {
   edges.push(edge);
 }
 
+// radar-ping halo that blooms around the finding once it's flagged
+const haloMat = new THREE.MeshBasicMaterial({
+  color: 0xf06ad0, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false,
+});
+const halo = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 6, 40), haloMat);
+halo.rotation.x = Math.PI / 2;
+halo.position.copy(hosts[VULN].position);
+halo.scale.setScalar(0.001);
+net.add(halo);
+
 function updateNet(p, t) {
-  const ringR = THREE.MathUtils.smoothstep(Math.min(p / 0.35, 1), 0, 1) * 5.5;
+  net.rotation.y = t * 0.04; // slow orbital drift keeps the system alive
+
+  // discovery ring: quick to appear, quiet while it travels, gone by mid-scan
+  const ringR = THREE.MathUtils.smoothstep(Math.min(p / 0.32, 1), 0, 1) * 6;
   ring.scale.setScalar(Math.max(ringR, 0.001));
-  ringMat.opacity = p <= 0 ? 0 : THREE.MathUtils.clamp(1 - Math.max(0, p - 0.28) * 4, 0, 1);
+  const fadeIn = THREE.MathUtils.clamp(p * 10, 0, 1);
+  const fadeOut = 1 - THREE.MathUtils.smoothstep(p, 0.2, 0.34);
+  ringMat.opacity = 0.45 * fadeIn * fadeOut;
 
   for (let i = 0; i < hosts.length; i++) {
     const host = hosts[i];
-    // pop in as the discovery ring crosses this host's radius
-    const pop = THREE.MathUtils.smoothstep(ringR - host.userData.dist, 0, 0.8);
-    host.scale.setScalar(Math.max(pop, 0.001));
+    // pop in as the ring crosses this host's radius, with a soft overshoot
+    const pop = THREE.MathUtils.smoothstep(ringR - host.userData.dist, 0, 0.9);
+    const overshoot = 1 + Math.sin(pop * Math.PI) * 0.4;
+    host.scale.setScalar(Math.max(pop * overshoot, 0.001));
 
-    // probes walk the edges one by one through the middle of the scan
-    const g = THREE.MathUtils.clamp(((p - 0.35) / 0.35) * hosts.length - i, 0, 1);
+    // a probe pulse walks the edges one by one through the middle of the scan
+    const g = THREE.MathUtils.clamp(((p - 0.32) / 0.4) * hosts.length - i, 0, 1);
     const edge = edges[i];
     edge.scale.y = Math.max(g * edge.userData.len, 0.001);
     edge.position.copy(edge.userData.dir).multiplyScalar((g * edge.userData.len) / 2);
 
-    // flash while being probed, then settle lit
-    const flash = Math.max(0, 1 - Math.abs(g - 0.5) * 4);
-    let glow = pop * (0.35 + g * 0.45 + flash * 1.6);
+    // bloom while being probed, settle lit with a faint asynchronous breathe
+    const flash = Math.pow(Math.max(0, 1 - Math.abs(g - 0.6) * 2.5), 2);
+    edge.material.emissiveIntensity = 0.15 + g * 0.4 + flash * 1.1;
+    let glow = pop * (0.3 + g * 0.5 + flash * 2.2);
+    glow *= 1 + Math.sin(t * 2 + i * 1.9) * 0.08;
     if (i === VULN) {
       const v = THREE.MathUtils.clamp((p - 0.72) / 0.18, 0, 1);
-      glow += v * (1.6 + Math.sin(t * 7) * 1.2);
+      glow += v * (1.8 + Math.sin(t * 5) * 0.9);
     }
     host.material.emissiveIntensity = glow;
   }
+
+  // radar ping expanding off the flagged finding
+  const v = THREE.MathUtils.clamp((p - 0.72) / 0.18, 0, 1);
+  const ping = (((t * 0.7) % 1) + 1) % 1;
+  halo.scale.setScalar(Math.max(0.25 + ping * 1.3, 0.001));
+  haloMat.opacity = v * (1 - ping) * 0.7;
 }
 
-/* ------------------------------------------------------------------ birds
-   One geometry holds every bird: two triangles each, wingtips re-written
-   every frame. Single draw call, CPU cost is negligible. */
-const BIRD_N = 24;
-const birdGeo = new THREE.BufferGeometry();
-birdGeo.setAttribute(
-  "position",
-  new THREE.BufferAttribute(new Float32Array(BIRD_N * 6 * 3), 3)
+/* ----------------------------------------------------------- homelab rack
+   A monolith on the hills: dark frame, stacked server slots whose lights
+   breathe asynchronously — one magenta, the rest bone-white. It rides the
+   terrain waves at its anchor point like everything else in the valley. */
+const RACK_X = -6;
+const RACK_Z = -38;
+const rack = new THREE.Group();
+rack.rotation.y = 0.55; // quarter-turned toward the incoming camera
+scene.add(rack);
+
+rack.add(
+  new THREE.Mesh(
+    new THREE.BoxGeometry(3, 6, 2),
+    new THREE.MeshStandardMaterial({ color: 0x585f66, roughness: 0.55, flatShading: true })
+  )
 );
-const birdMat = new THREE.MeshStandardMaterial({
-  color: 0xcabfa8, flatShading: true, side: THREE.DoubleSide,
+
+const slotMats = [];
+for (let i = 0; i < 7; i++) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x101214,
+    emissive: i === 2 ? 0xf06ad0 : 0xd6dade,
+    emissiveIntensity: 0.2,
+    flatShading: true,
+  });
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.46, 1.9), mat);
+  slot.position.set(0, -2.4 + i * 0.76, 0.14); // proud of the frame face
+  rack.add(slot);
+  slotMats.push(mat);
+}
+
+function updateRack(t) {
+  // terrain-local z = world z + 23.5 (the plane's centre offset)
+  const groundY = -14 + hillHeight(RACK_X, RACK_Z + 23.5, t);
+  rack.position.set(RACK_X, groundY + 2.6, RACK_Z);
+  for (let i = 0; i < slotMats.length; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(t * (1.1 + i * 0.41) + i * 2.3);
+    slotMats[i].emissiveIntensity = 0.3 + tw * tw * 1.05;
+  }
+}
+
+/* ------------------------------------------------------------------ stars
+   A shell of twinkling points surrounding every camera position. Each star
+   carries its own phase; the vertex shader breathes its size and the
+   fragment shader its brightness, so the field sparkles asynchronously.
+   sizeAttenuation is skipped on purpose — stars stay pixel-small and land
+   on single ascii cells as faint glyphs. */
+const STAR_N = 700;
+const starPos = new Float32Array(STAR_N * 3);
+const starPhase = new Float32Array(STAR_N);
+const starSize = new Float32Array(STAR_N);
+for (let i = 0; i < STAR_N; i++) {
+  // uniform direction on a sphere, radius band that clears all camera moves
+  const u = Math.random() * 2 - 1;
+  const a = Math.random() * Math.PI * 2;
+  const s = Math.sqrt(1 - u * u);
+  const r = 40 + Math.random() * 60;
+  starPos[i * 3] = s * Math.cos(a) * r;
+  starPos[i * 3 + 1] = u * r - 2;
+  starPos[i * 3 + 2] = s * Math.sin(a) * r - 10;
+  starPhase[i] = Math.random() * Math.PI * 2;
+  starSize[i] = 2 + Math.random() * 2.5;
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+starGeo.setAttribute("aPhase", new THREE.BufferAttribute(starPhase, 1));
+starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
+
+const starMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: /* glsl */ `
+    attribute float aPhase;
+    attribute float aSize;
+    uniform float uTime;
+    varying float vGlow;
+    void main() {
+      vGlow = 0.5 + 0.5 * sin(uTime * 1.6 + aPhase);
+      gl_PointSize = aSize * (0.7 + 0.5 * vGlow);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    varying float vGlow;
+    void main() {
+      gl_FragColor = vec4(vec3(mix(0.22, 0.95, vGlow)), 1.0);
+    }
+  `,
 });
-const birdMesh = new THREE.Mesh(birdGeo, birdMat);
-birdMesh.frustumCulled = false;
-scene.add(birdMesh);
+const stars = new THREE.Points(starGeo, starMat);
+stars.frustumCulled = false;
+scene.add(stars);
 
-const birdSeed = Array.from({ length: BIRD_N }, (_, i) => ({
-  lane: -34 - (i % 6) * 4.2,
-  alt: -5.5 + Math.sin(i * 3.1) * 1.6,
-  speed: 3 + (i % 5) * 0.45,
-  offset: i * 9.3,
-  phase: i * 1.7,
-  size: 1 + Math.sin(i * 1.3) * 0.25,
-}));
-
-function updateBirds(t) {
-  const a = birdGeo.attributes.position.array;
-  for (let i = 0; i < BIRD_N; i++) {
-    const b = birdSeed[i];
-    const x = (((b.offset + t * b.speed) % 90) + 90) % 90 - 45;
-    const y = b.alt + Math.sin(t * 0.9 + b.phase) * 0.6;
-    const z = b.lane;
-    const flap = Math.sin(t * 9 + b.phase) * 0.85 * b.size;
-    const s = b.size;
-    const o = i * 18;
-    // left wing
-    a[o + 0] = x - 0.5 * s; a[o + 1] = y; a[o + 2] = z;
-    a[o + 3] = x + 0.7 * s; a[o + 4] = y; a[o + 5] = z;
-    a[o + 6] = x;           a[o + 7] = y + flap; a[o + 8] = z - 1.5 * s;
-    // right wing
-    a[o + 9]  = x - 0.5 * s; a[o + 10] = y; a[o + 11] = z;
-    a[o + 12] = x + 0.7 * s; a[o + 13] = y; a[o + 14] = z;
-    a[o + 15] = x;           a[o + 16] = y + flap; a[o + 17] = z + 1.5 * s;
+/* --------------------------------------------------------- shooting stars
+   Three meteors on staggered timers. Each one is a thin quad whose vertex
+   colors fade from a bright head to a dark tail; every cycle it respawns
+   somewhere new on the sky shell (hash of the cycle index — deterministic,
+   no state to manage) and streaks for about a second. */
+const METEOR_N = 3;
+const METEOR_DUR = 1.1;
+const meteors = [];
+{
+  const geo = new THREE.PlaneGeometry(11, 0.14, 1, 1);
+  // +x half of the quad is the head: bright; tail falls off to near-black
+  geo.setAttribute(
+    "color",
+    new THREE.BufferAttribute(
+      new Float32Array([0.05, 0.05, 0.05, 1, 1, 1, 0.05, 0.05, 0.05, 1, 1, 1]),
+      3
+    )
+  );
+  for (let i = 0; i < METEOR_N; i++) {
+    const mat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      fog: false, // meteors live at the sky shell — fog would erase them
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.frustumCulled = false;
+    scene.add(m);
+    meteors.push(m);
   }
-  birdGeo.attributes.position.needsUpdate = true;
 }
 
-/* ---------------------------------------------------------------- flowers
-   Unlit neon blossoms riding the terrain waves — instanced, recomposed
-   each frame so they bob with the hills they sit on. */
-const FLOWER_N = 64;
-const flowerMat = new THREE.MeshBasicMaterial();
-const flowers = new THREE.InstancedMesh(
-  new THREE.IcosahedronGeometry(0.42, 0),
-  flowerMat,
-  FLOWER_N
-);
-flowers.frustumCulled = false;
-scene.add(flowers);
-
-const FLOWER_COLORS = [0xff7a2f, 0xffc24b, 0xff5c8a];
-const flowerSeed = Array.from({ length: FLOWER_N }, (_, i) => ({
-  x: -28 + ((i * 8.7) % 56),
-  zl: -26 + ((i * 5.3) % 24), // terrain-local z
-  scale: 0.65 + (i % 5) * 0.13,
-  phase: i * 0.9,
-}));
-const _dummy = new THREE.Object3D();
-const _color = new THREE.Color();
-for (let i = 0; i < FLOWER_N; i++) {
-  flowers.setColorAt(i, _color.setHex(FLOWER_COLORS[i % 3]));
+function hash01(n) {
+  return (((Math.sin(n) * 43758.5453) % 1) + 1) % 1;
 }
-flowers.instanceColor.needsUpdate = true;
 
-function updateFlowers(t) {
-  for (let i = 0; i < FLOWER_N; i++) {
-    const f = flowerSeed[i];
-    const y = -14 + hillHeight(f.x, f.zl, t) + 0.55 + Math.sin(t * 1.3 + f.phase) * 0.18;
-    _dummy.position.set(f.x, y, f.zl - 30);
-    _dummy.scale.setScalar(f.scale);
-    _dummy.updateMatrix();
-    flowers.setMatrixAt(i, _dummy.matrix);
+const _spawn = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _xAxis = new THREE.Vector3(1, 0, 0);
+
+function updateMeteors(t) {
+  for (let i = 0; i < METEOR_N; i++) {
+    const m = meteors[i];
+    const period = 9 + i * 3.7; // mutually offset so streaks feel random
+    const local = (t + i * 5.3) % period;
+    if (local > METEOR_DUR) {
+      m.material.opacity = 0;
+      continue;
+    }
+    const cyc = Math.floor((t + i * 5.3) / period);
+    const h1 = hash01(cyc * 127.1 + i * 311.7);
+    const h2 = hash01(cyc * 269.5 + i * 183.3);
+
+    // spawn on a ring high in the star shell, travel mostly sideways-down
+    const az = h1 * Math.PI * 2;
+    _spawn.set(Math.cos(az) * 55, 12 + h2 * 24, Math.sin(az) * 55 - 10);
+    _dir.set(Math.sin(az + 2.1), -0.3 - h2 * 0.35, Math.cos(az + 2.1)).normalize();
+
+    const pr = local / METEOR_DUR;
+    m.position.copy(_spawn).addScaledVector(_dir, pr * 30);
+    m.quaternion.setFromUnitVectors(_xAxis, _dir);
+    m.material.opacity = Math.sin(pr * Math.PI) * 0.9; // ease in, ease out
   }
-  flowers.instanceMatrix.needsUpdate = true;
 }
 
 /* ------------------------------------------------------------ ascii pass
@@ -292,16 +406,22 @@ const asciiShader = new THREE.ShaderMaterial({
     uScene: { value: rt.texture },
     uAtlas: { value: buildAtlas() },
     uGlyphs: { value: RAMP.length },
-    uCell: { value: 11 },
+    uCell: { value: 9 },
     uResolution: { value: new THREE.Vector2(1, 1) },
     uGamma: { value: 0.72 },
-    uBg: { value: new THREE.Color(0x0b0d09) },
+    uBg: { value: new THREE.Color(0x0a0a0a) },
+    // quiet zone under the contact copy — amount is scrubbed by the outro's
+    // decode trigger, zero everywhere else
+    uQuietCenter: { value: new THREE.Vector2(0.5, 0.5) },
+    uQuietRadii: { value: new THREE.Vector2(0.36, 0.44) },
+    uQuietAmt: { value: 0 },
   },
   vertexShader: /* glsl */ `
     void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
   `,
   fragmentShader: /* glsl */ `
-    precision mediump float;
+    // highp: the dither hash and cell math lose precision on mobile mediump
+    precision highp float;
     uniform sampler2D uScene;
     uniform sampler2D uAtlas;
     uniform float uGlyphs;
@@ -309,6 +429,9 @@ const asciiShader = new THREE.ShaderMaterial({
     uniform vec2 uResolution;
     uniform float uGamma;
     uniform vec3 uBg;
+    uniform vec2 uQuietCenter;
+    uniform vec2 uQuietRadii;
+    uniform float uQuietAmt;
 
     void main() {
       vec2 cell = floor(gl_FragCoord.xy / uCell);
@@ -319,11 +442,22 @@ const asciiShader = new THREE.ShaderMaterial({
       float lum = dot(src, vec3(0.2126, 0.7152, 0.0722));
       lum = pow(clamp(lum, 0.0, 1.0), uGamma);
 
-      float idx = floor(lum * (uGlyphs - 1.0) + 0.5);
+      // quiet zone: suppress luminance BEFORE glyph-index quantization so
+      // cells under the contact copy step down the ramp to sparse glyphs —
+      // the falloff lives in index space, so it never reads as a gradient
+      float qd = length((sceneUv - uQuietCenter) / uQuietRadii);
+      lum *= 1.0 - uQuietAmt * (1.0 - smoothstep(0.55, 1.0, qd));
+
+      // sub-glyph dither: a static per-cell jitter breaks the banded bars
+      // that smooth gradients otherwise quantize into
+      float jitter = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+      lum += (jitter - 0.5) * 0.7 / (uGlyphs - 1.0);
+
+      float idx = floor(clamp(lum, 0.0, 1.0) * (uGlyphs - 1.0) + 0.5);
       vec2 inCell = fract(gl_FragCoord.xy / uCell);
       float glyph = texture2D(uAtlas, vec2((idx + inCell.x) / uGlyphs, inCell.y)).r;
 
-      // glyphs inherit the scene's own colour, lifted so midtones survive
+      // glyphs inherit the scene's own brightness, lifted so midtones survive
       vec3 inkColor = src * (1.8 + lum);
       gl_FragColor = vec4(mix(uBg, inkColor, glyph), 1.0);
     }
@@ -353,16 +487,13 @@ const view = {
   lookX: 0, lookY: 0.4, lookZ: 0,
   knotSpin: 0,
   scanP: 0,
-  cell: 11,
+  cell: 9,
 };
 
-const mouse = { x: 0, y: 0 };
-addEventListener("pointermove", (e) => {
-  mouse.x = (e.clientX / innerWidth) * 2 - 1;
-  mouse.y = (e.clientY / innerHeight) * 2 - 1;
-});
-
-if (!reduced) {
+// the scrub timeline always runs — it maps 1:1 to scroll input, so it isn't
+// the autonomous motion that prefers-reduced-motion asks us to remove
+// (idle spin, twinkle, and meteors are gated instead, via t = 0)
+{
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: ".page",
@@ -374,29 +505,53 @@ if (!reduced) {
   });
 
   tl
-    // № 002: orbit the knot
-    .to(view, { camX: 4.5, camZ: 5.5, knotSpin: Math.PI * 0.9, duration: 1.2 })
-    // № 003: push in tight while the glyph grid coarsens, then re-sharpens
-    .to(view, { camX: 1.5, camY: 0.8, camZ: 3.4, knotSpin: Math.PI * 1.8, duration: 1.2 })
-    .to(view, { cell: 26, duration: 0.6 }, "<")
-    .to(view, { cell: 9, duration: 0.6 }, "<0.6")
-    // № 004: pan across to the netrecon segment and run the scan
+    // № 002 bio, three beats — a slow half-orbit that re-seats the knot
+    // opposite each text chunk. look-target swings stay small (±2.5) so the
+    // knot never leaves frame; it slides across the screen, not off it
+    .to(view, { camX: 5.5, camZ: 5.8, lookX: -2.5, lookY: 0.2, knotSpin: Math.PI * 0.7, duration: 1.0 })
+    .to(view, {
+      camX: -5.5, camY: 1.2, camZ: 5.8,
+      lookX: 2.5, lookY: 0.4,
+      knotSpin: Math.PI * 1.3,
+      duration: 1.0,
+      ease: "power1.inOut",
+    })
+    .to(view, {
+      camX: 3.5, camY: 2.6, camZ: 6.2,
+      lookX: -1.8, lookY: 0.55,
+      knotSpin: Math.PI * 1.7,
+      duration: 1.0,
+      ease: "power1.inOut",
+    })
+    // № 003 netrecon: sweep east to the cluster — the knot, still turning,
+    // exits the left of frame on the way. the look target overshoots the
+    // cluster's x so the whole system settles frame-left, clear of the
+    // right-aligned col
     .to(view, {
       camX: 21.5, camY: 1.8, camZ: 4.5,
-      lookX: 26, lookY: 1, lookZ: -6,
-      duration: 1.2,
+      lookX: 29.5, lookY: 1, lookZ: -6,
+      knotSpin: Math.PI * 2.2,
+      duration: 0.9,
+      ease: "power1.inOut",
     })
-    .to(view, { scanP: 1, duration: 1 })
-    // № 005: leave the segment, fall to the terrain flyover
+    // gentle swell only — the grid never goes blocky, just briefly softens
+    .to(view, { cell: 13, duration: 0.45 }, "<")
+    .to(view, { cell: 9, duration: 0.45 }, "<0.45")
+    // dwell on the cluster while the scan runs its phases
+    .to(view, { scanP: 1, duration: 0.75 })
+    // № 004 homelab: crane down into the valley and settle on the rack
     .to(view, {
-      camX: 0, camY: -6, camZ: -12,
-      lookX: 0, lookY: -14, lookZ: -40,
-      duration: 1.3,
+      camX: 2, camY: -4.5, camZ: -16,
+      lookX: RACK_X, lookY: -9.5, lookZ: RACK_Z,
+      duration: 1.0,
+      ease: "power1.inOut",
     })
-    // № 006: lift to the horizon — flowers and birds hold the frame
-    .to(view, { camY: -2, camZ: -20, lookY: -8, lookZ: -70, duration: 0.9 });
-} else {
-  view.scanP = 1; // static build: show the finished scan
+    // № 005 contact: release the rack and lift to the horizon
+    .to(view, {
+      camX: 0, camY: -1, camZ: -22,
+      lookX: 0, lookY: -10, lookZ: -70,
+      duration: 0.75,
+    });
 }
 
 /* ---------------------------------------------------------- render loop */
@@ -410,14 +565,12 @@ gsap.ticker.add(() => {
 
   updateTerrain(t);
   updateNet(view.scanP, t);
-  updateBirds(t);
-  updateFlowers(t);
+  updateRack(t);
+  updateMeteors(t);
+  starMat.uniforms.uTime.value = t;
+  stars.rotation.y = t * 0.004; // imperceptible drift keeps the sky alive
 
-  camera.position.set(
-    view.camX + mouse.x * 0.6,
-    view.camY - mouse.y * 0.4,
-    view.camZ
-  );
+  camera.position.set(view.camX, view.camY, view.camZ);
   camera.lookAt(view.lookX, view.lookY, view.lookZ);
 
   asciiShader.uniforms.uCell.value = view.cell;
@@ -428,30 +581,16 @@ gsap.ticker.add(() => {
   renderer.render(postScene, postCam);
 });
 
-/* ------------------------------------------------------------------- nav */
-document.querySelectorAll(".site-head a[href^='#']").forEach((a) => {
-  a.addEventListener("click", (e) => {
-    e.preventDefault();
-    const target = a.getAttribute("href");
-    lenis.scrollTo(target === "#" ? 0 : target, { duration: 1.6 });
-  });
-});
+/* ---------------------------------------------- text: camera-locked zoom
+   Part A — every block except the outro behaves like a pane of glass the
+   camera dollies through: it scales up and sharpens into place on approach,
+   drifts a hair slower than the scroll while in view, then keeps growing
+   past 1.0 and dissolves as the camera flies through it. All of it is
+   scrubbed, so the whole move runs backwards when the scrollbar does. */
 
-document.querySelectorAll(".panel[id]").forEach((sec) => {
-  const link = document.querySelector(`.site-head nav a[href="#${sec.id}"]`);
-  if (!link) return;
-  ScrollTrigger.create({
-    trigger: sec,
-    start: "top 50%",
-    end: "bottom 50%",
-    onToggle: (self) => link.classList.toggle("is-active", self.isActive),
-  });
-});
-
-/* ------------------------------------------------------------- reveals */
-document.querySelectorAll("[data-reveal-chars]").forEach((el) => {
-  // wrap each word in an overflow-hidden shell so letters rise out of a mask;
-  // <em> spans get re-issued per word first so splitting can't tear the tags
+// wrap each word in an overflow-hidden shell so letters rise out of a mask;
+// <em> spans get re-issued per word first so splitting can't tear the tags
+function splitWords(el, wrapWord) {
   el.innerHTML = el.innerHTML
     .split(/<br\s*\/?>/i)
     .map((line) =>
@@ -462,33 +601,153 @@ document.querySelectorAll("[data-reveal-chars]").forEach((el) => {
         )
         .split(" ")
         .filter(Boolean)
-        .map((w) => `<span class="word"><span>${w}</span></span>`)
+        .map(wrapWord)
         .join(" ")
     )
     .join("<br>");
+}
+
+document
+  .querySelectorAll(".panel:not(.outro) [data-reveal-chars]")
+  .forEach((el) => splitWords(el, (w) => `<span class="word"><span>${w}</span></span>`));
+
+gsap.utils.toArray(".panel:not(.outro)").forEach((section) => {
+  // the hero has no .col — its loose children get the same treatment
+  const col = section.querySelector(".col");
+  const block = col ? [col] : gsap.utils.toArray(section.children);
+  const words = section.querySelectorAll(".word > span");
+
+  // entrance — the power2.out ease reshapes the linear scrub into a slow
+  // settle (fast approach, gentle landing) while staying fully reversible
+  const enter = gsap.timeline({
+    scrollTrigger: { trigger: section, start: "top bottom", end: "top 25%", scrub: 0.8 },
+    defaults: { ease: "power2.out" },
+  });
+  enter.fromTo(
+    block,
+    { scale: 0.86, opacity: 0, y: "3rem" },
+    { scale: 1, opacity: 1, y: 0, duration: 1 },
+    0
+  );
+  if (words.length) {
+    enter.fromTo(words, { yPercent: 115 }, { yPercent: 0, duration: 0.75, stagger: 0.06 }, 0.05);
+  }
+
+  // in view — faint counter-parallax: the pane tracks ~4% behind the scroll
+  // (yPercent so it never collides with the entrance's y tween)
+  gsap.fromTo(block, { yPercent: -2 }, {
+    yPercent: 2,
+    ease: "none",
+    scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+  });
+
+  // exit — mirror scrub on the section itself, a separate target so the two
+  // scrubs never fight over the same transform
+  gsap.fromTo(section, { scale: 1, opacity: 1 }, {
+    scale: 1.14,
+    opacity: 0,
+    ease: "power2.in",
+    immediateRender: false,
+    scrollTrigger: { trigger: section, start: "bottom 75%", end: "bottom top", scrub: 0.8 },
+  });
 });
 
-if (!reduced) {
-  document.querySelectorAll("[data-reveal-chars]").forEach((el) => {
-    gsap.to(el.querySelectorAll(".word > span"), {
-      y: 0,
-      duration: 1.1,
-      ease: "power4.out",
-      stagger: 0.06,
-      scrollTrigger: { trigger: el, start: "top 82%" },
-    });
-  });
+/* ------------------------------------------------------ text: signal load
+   Part B — the outro is one pane that flies in on the scrub: a speck
+   rising from below the viewport, growing to ~45% of the screen, landing
+   centred at the bottom of the page. Every character is present and
+   cycling the whole way; once the pane is mostly arrived, a load
+   wavefront walks the text in DOM order — line by line, character by
+   character — locking each one after a fraction of a second. */
 
-  document.querySelectorAll("[data-reveal]").forEach((el) => {
-    gsap.to(el, {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 88%" },
+const outro = document.querySelector(".outro");
+const loadBox = outro.querySelector(".load-box");
+// mid-weight glyphs only — nothing that towers, dangles, or nearly vanishes
+const CYCLE_SET = "acemnorsuvwxz0123456789=+*~%&?";
+const CHAR_DT = 0.045; // seconds between character locks
+
+const loadChars = [];
+loadBox.querySelectorAll("p, h2").forEach((el) => {
+  (function walk(node) {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const ch of child.textContent) {
+          if (!ch.trim()) { frag.append(ch); continue; }
+          const s = document.createElement("span");
+          s.className = "char";
+          s.textContent = ch;
+          s.dataset.ch = ch;
+          frag.append(s);
+          loadChars.push(s);
+        }
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1) walk(child);
     });
-  });
-}
+  })(el);
+});
+
+let loadStart = -1; // ticker time when the wavefront began; -1 = not yet
+let resolvedTo = 0; // characters locked so far (index into loadChars)
+let cycleAt = 0;
+
+// arrival flight — scrubbed, reversible. the quiet zone breathes in with it
+gsap.fromTo(
+  loadBox,
+  { y: "60vh", scale: 0.03 },
+  {
+    y: 0,
+    scale: 1,
+    ease: "power2.out",
+    scrollTrigger: {
+      trigger: outro,
+      start: "top 92%",
+      end: "top 12%",
+      scrub: 0.8,
+      onUpdate(self) {
+        asciiShader.uniforms.uQuietAmt.value = self.progress * 0.85;
+        // the load begins once the pane is big enough to read, and replays
+        // from scratch if the visitor scrolls all the way back out
+        if (self.progress > 0.45 && loadStart < 0) loadStart = gsap.ticker.time;
+        if (self.progress === 0 && loadStart >= 0) {
+          loadStart = -1;
+          resolvedTo = 0;
+        }
+      },
+    },
+  }
+);
+
+gsap.ticker.add((time) => {
+  if (reduced) {
+    // static build: the text simply arrives resolved
+    if (resolvedTo < loadChars.length) {
+      for (const s of loadChars) s.textContent = s.dataset.ch;
+      resolvedTo = loadChars.length;
+    }
+    return;
+  }
+  if (!ScrollTrigger.isInViewport(outro)) return;
+
+  // lock characters up to the wavefront, in DOM order = line by line
+  if (loadStart >= 0) {
+    const target = Math.min(loadChars.length, Math.floor((time - loadStart) / CHAR_DT));
+    while (resolvedTo < target) {
+      const s = loadChars[resolvedTo++];
+      s.textContent = s.dataset.ch;
+    }
+  } else {
+    resolvedTo = 0;
+  }
+
+  // everything past the wavefront cycles at ~20Hz
+  if (resolvedTo < loadChars.length && time - cycleAt >= 1 / 20) {
+    cycleAt = time;
+    for (let i = resolvedTo; i < loadChars.length; i++) {
+      loadChars[i].textContent = CYCLE_SET[(Math.random() * CYCLE_SET.length) | 0];
+    }
+  }
+});
 
 /* ------------------------------------------------------------- readout */
 const readout = document.getElementById("scroll-readout");
