@@ -12,6 +12,51 @@ lenis.on("scroll", ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 
+/* ------------------------------------------------------ section index */
+const sectionLinks = [...document.querySelectorAll(".site-nav a[href^='#']")];
+const sectionTargets = sectionLinks
+  .map((link) => ({
+    link,
+    target: document.querySelector(link.getAttribute("href")),
+  }))
+  .filter(({ target }) => target);
+
+function setCurrentSection(scrollPosition = scrollY) {
+  const threshold = scrollPosition + innerHeight * 0.38;
+  let current = null;
+  for (const entry of sectionTargets) {
+    if (entry.target.offsetTop <= threshold) current = entry;
+  }
+  for (const entry of sectionTargets) {
+    if (entry === current) {
+      entry.link.setAttribute("aria-current", "location");
+    } else {
+      entry.link.removeAttribute("aria-current");
+    }
+  }
+}
+
+for (const { link, target } of sectionTargets) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    lenis.scrollTo(target, {
+      duration: reduced ? 0 : 1.1,
+      onComplete: () => history.replaceState(null, "", link.hash),
+    });
+  });
+}
+
+document.querySelector(".site-mark").addEventListener("click", (event) => {
+  event.preventDefault();
+  lenis.scrollTo(0, {
+    duration: reduced ? 0 : 1.1,
+    onComplete: () => history.replaceState(null, "", "#top"),
+  });
+});
+
+addEventListener("resize", () => setCurrentSection());
+setCurrentSection();
+
 /* ----------------------------------------------------------- glyph atlas
    One offscreen 2D canvas holding the character ramp, darkest to densest.
    The shader picks a column by luminance, so ramp ORDER is the whole
@@ -305,22 +350,45 @@ starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
 starGeo.setAttribute("aPhase", new THREE.BufferAttribute(starPhase, 1));
 starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
 
+const STAR_AVOID_MAX = 8;
+const starAvoidRects = Array.from(
+  { length: STAR_AVOID_MAX },
+  () => new THREE.Vector4(-2, -2, -2, -2)
+);
 const starMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 } },
+  uniforms: {
+    uTime: { value: 0 },
+    uAvoidRects: { value: starAvoidRects },
+    uAvoidCount: { value: 0 },
+  },
   vertexShader: /* glsl */ `
     attribute float aPhase;
     attribute float aSize;
     uniform float uTime;
     varying float vGlow;
+    varying vec2 vScreenUv;
     void main() {
       vGlow = 0.5 + 0.5 * sin(uTime * 1.6 + aPhase);
       gl_PointSize = aSize * (0.7 + 0.5 * vGlow);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vScreenUv = clip.xy / clip.w * 0.5 + 0.5;
+      gl_Position = clip;
     }
   `,
   fragmentShader: /* glsl */ `
     varying float vGlow;
+    varying vec2 vScreenUv;
+    uniform vec4 uAvoidRects[${STAR_AVOID_MAX}];
+    uniform float uAvoidCount;
     void main() {
+      for (int i = 0; i < ${STAR_AVOID_MAX}; i++) {
+        if (float(i) >= uAvoidCount) continue;
+        vec4 rect = uAvoidRects[i];
+        if (
+          vScreenUv.x >= rect.x && vScreenUv.x <= rect.z &&
+          vScreenUv.y >= rect.y && vScreenUv.y <= rect.w
+        ) discard;
+      }
       gl_FragColor = vec4(vec3(mix(0.22, 0.95, vGlow)), 1.0);
     }
   `,
@@ -556,6 +624,36 @@ const view = {
 
 /* ---------------------------------------------------------- render loop */
 const clock = new THREE.Clock();
+const starAvoidElements = [
+  document.querySelector(".site-mark"),
+  document.querySelector(".site-nav"),
+  document.getElementById("scroll-readout"),
+  document.querySelector(".intro-cue"),
+  ...document.querySelectorAll(".col"),
+  document.querySelector(".load-box"),
+].filter(Boolean);
+
+function updateStarAvoidance() {
+  const width = innerWidth;
+  const height = innerHeight;
+  let count = 0;
+  for (const element of starAvoidElements) {
+    if (count >= STAR_AVOID_MAX) break;
+    const rect = element.getBoundingClientRect();
+    if (
+      rect.bottom <= 0 || rect.top >= height ||
+      rect.right <= 0 || rect.left >= width
+    ) continue;
+    const padding = element.matches(".site-nav") ? 10 : 16;
+    starAvoidRects[count++].set(
+      Math.max(0, rect.left - padding) / width,
+      1 - Math.min(height, rect.bottom + padding) / height,
+      Math.min(width, rect.right + padding) / width,
+      1 - Math.max(0, rect.top - padding) / height
+    );
+  }
+  starMat.uniforms.uAvoidCount.value = count;
+}
 
 gsap.ticker.add(() => {
   const t = reduced ? 0 : clock.getElapsedTime();
@@ -573,6 +671,7 @@ gsap.ticker.add(() => {
   camera.position.set(view.camX, view.camY, view.camZ);
   camera.lookAt(view.lookX, view.lookY, view.lookZ);
 
+  updateStarAvoidance();
   asciiShader.uniforms.uCell.value = view.cell;
 
   renderer.setRenderTarget(rt);
@@ -753,4 +852,5 @@ gsap.ticker.add((time) => {
 const readout = document.getElementById("scroll-readout");
 lenis.on("scroll", ({ progress }) => {
   readout.textContent = String(Math.round(progress * 100)).padStart(3, "0") + "%";
+  setCurrentSection();
 });

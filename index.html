@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=readability-1">
 </head>
 <body>
 
@@ -16,17 +16,35 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="site-head">
-    <span class="mono">chassis</span>
-    <span class="mono dim">portfolio</span>
+    <a class="site-mark mono" href="#top" aria-label="Back to introduction">
+      <span>chassis</span>
+      <span class="dim">/ portfolio</span>
+    </a>
+    <nav class="site-nav mono" aria-label="Portfolio sections">
+      <a href="#bio"><span class="nav-no">02</span><span class="nav-label">bio</span></a>
+      <a href="#webdev"><span class="nav-no">03</span><span class="nav-label">webdev</span></a>
+      <a href="#relay"><span class="nav-no">04</span><span class="nav-label">relay</span></a>
+      <a href="#homelab"><span class="nav-no">05</span><span class="nav-label">lab</span></a>
+      <a href="#outro"><span class="nav-no">06</span><span class="nav-label">outro</span></a>
+    </nav>
     <span class="mono" id="scroll-readout">000%</span>
   </header>
 
   <main class="page">
 
-    <section class="panel hero">
-      <p class="mono kicker" data-reveal>№ 001 — [INTRO]</p>
-      <h1 class="display" data-reveal-chars>Work showcase<em></em></h1>
-      <p class="mono dim scroll-hint" data-reveal>scroll to descend ↓</p>
+    <section class="panel hero" id="top">
+      <div class="intro-cue">
+        <p class="mono intro-ident" data-reveal>
+          <span class="intro-number">№ 001</span>
+          <span class="intro-rule" aria-hidden="true"></span>
+          <span class="intro-name">[INTRO]</span>
+        </p>
+        <p class="mono scroll-hint" data-reveal>
+          <span>scroll to descend</span>
+          <span class="scroll-rule" aria-hidden="true"></span>
+          <span class="scroll-arrow" aria-hidden="true">↓</span>
+        </p>
+      </div>
     </section>
 
     <!-- bio runs as three short beats — no chunk over ~50 words, the art
@@ -34,12 +52,13 @@
     <section class="panel" id="bio">
       <div class="col">
         <p class="mono kicker" data-reveal>№ 002 — [ABOUT]</p>
-        <h2 class="display md" data-reveal-chars>[Bio headline<br>goes here.]</h2>
+        <h2 class="display md" data-reveal-chars>Who are you?<br>What is this?</h2>
         <p class="body">
-          [Bio chunk one — a single opening thought, forty to fifty words at
-          most: who you are and the one-line version of what you do. This is
-          the whole first impression; everything else waits for the next
-          beat of the scroll.]
+          Hello, I'm Charles. This is my portfolio. The work you see here is a
+          curated selection of a couple projects that I've worked on over the 
+          years. I approach each one with curiosity and a desire to learn. I never 
+          put out work I am not proud of. I hope you find them interesting, and if 
+          not, enjoy the animations.
         </p>
       </div>
     </section>
@@ -47,80 +66,99 @@
     <section class="panel right">
       <div class="col">
         <p class="body">
-          [Bio chunk two — where you started and what pulled you toward this
-          work. One thought only; the reader gets it in a breath and moves
-          on while the scene turns behind the words.]
+          My first draw to the world of IT came from building my first PC
+          in middle school. Since then, my fascination with computers and
+          networks has only grown. My everlasting journey continues both
+          at home and at University of Memphis, where I'm a junior studying Cybersecurity.
         </p>
         <p class="body">
-          [Bio chunk three — the concrete middle: tools you reach for, the
-          problems you like best, what you've built so far. Specifics carry
-          more weight than adjectives, and fifty words is plenty of room
-          for three good ones.]
+          Fluent in: Python, Bash, JS, Linux, Windows, Git, Docker, and more.
+          Networking concepts such as TCP/IP, DNS, and routing are second nature to me.
+          I have a strong understanding of cybersecurity principles and best practices, 
+          and I am always eager to learn more.
         </p>
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="webdev">
       <div class="col">
-        <p class="body">
-          [Bio chunk four — what you're studying now and the discipline
-          you're building toward. Keep it plain; the mono typeface already
-          does the technical flavor.]
-        </p>
-        <p class="body">
-          [Bio chunk five — close with direction: what you want to be
-          trusted with, and who you're hoping finds this page. The contact
-          section at the bottom of the scroll is the door; this line points
-          to it.]
-        </p>
-      </div>
-    </section>
-
-    <section class="panel right" id="netrecon">
-      <div class="col">
-        <p class="mono kicker" data-reveal>№ 003 — [NETRECON]</p>
-        <h2 class="display md" data-reveal-chars>[Sweep. Probe.<br>Report.]</h2>
+        <p class="mono kicker" data-reveal>№ 003 — [CLIENT BUILD]</p>
+        <h2 class="display md" data-reveal-chars>Real Estate Website</h2>
         <p class="body" data-reveal>
-          [Netrecon description placeholder — the constellation beside this
-          text is running the scanner's playbook as you scroll: a discovery
-          ring sweeps the segment, live hosts light up as it passes, probes
-          walk the edges one by one, and a single finding ends up flagged in
-          magenta. Describe what the real tool does in your own words here.]
+          After teaching myself the ins and outs of Web Development, I realized 
+          that my Mom's current real estate website was dull and outdated. I took 
+          it upon myself to build her a new, multi-page website for her real estate 
+          business. The goal was to create a modern, responsive, and user-friendly
+          site that would better showcase her listings and improve client acquisition.
         </p>
-        <p class="mono ramp" data-reveal>&nbsp;&nbsp;.&nbsp;'&nbsp;:&nbsp;~&nbsp;+&nbsp;=&nbsp;o&nbsp;*&nbsp;%&nbsp;#&nbsp;@</p>
+        <p class="body" data-reveal>
+          I utilized data-driven listing cards, filtering, SEO and JSON-LD, lead 
+          capture, image fallbacks, and the IDX/RETS synchronization workflow.
+        </p>
+        <p class="body" data-reveal>
+          Currently the site is finished and operational, but not live due to corporate 
+          hurdles with her agency. As soon as those hurdles are cleared, the live website 
+          will be linked here. 
+        </p>
+        <p class="mono speclist" data-reveal>
+          [role — design / frontend / data automation]<br>
+          [stack — HTML / CSS / JavaScript / Node.js]<br>
+          [outcome — conversion path / maintainable listings page / deployment]
+        </p>
+      </div>
+    </section>
+
+    <section class="panel right" id="relay">
+      <div class="col">
+        <p class="mono kicker" data-reveal>№ 004 — [SYSTEMS BUILD]</p>
+        <h2 class="display md" data-reveal-chars>Relay</h2>
+        <p class="body" data-reveal>
+          Relay is a secure, multi-client messaging server. It was built in Python from 
+          the socket layer up with terminal and browser clients. Every message routes over 
+          TLS or secure WebSockets, and every identity is authenticated.
+        </p>
+        <p class="body" data-reveal>
+          I implemented salted scrypt password auth, lockout after repeated failures, 
+          a shared protocol spanning TCP and WebSocket, delivery and read acks, heartbeat-based 
+          liveness with reconnect, and strict message validation.
+        </p>
+        <p class="body" data-reveal>
+          The project is complete and public on GitHub.
+          The full engineering doc is also available at: <a href="assets/relay-report.pdf" target="_blank" rel="noopener noreferrer">Report</a>
+        </p>
+        <p class="mono speclist" data-reveal>
+          [role — protocol design / backend / testing & reliability]<br>
+          [Python / TLS / WebSockets. GitHub Actions]<br>
+          [outcome — skip-free test suite / multi-host demo / published repo]
+        </p>
       </div>
     </section>
 
     <section class="panel" id="homelab">
       <div class="col">
-        <p class="mono kicker" data-reveal>№ 004 — [HOMELAB]</p>
-        <h2 class="display md" data-reveal-chars>[The lab<br>in the valley.]</h2>
+        <p class="mono kicker" data-reveal>№ 005 — [HOMELAB]</p>
+        <h2 class="display md" data-reveal-chars>Self Hosted SIEM<br>Home Lab</h2>
         <p class="body" data-reveal>
-          [Homelab showcase placeholder — the rack standing on the hills
-          below is yours. Use this space for what it runs and why it exists:
-          the network it serves, the experiments it hosts, what it's taught
-          you. The spec list underneath takes one machine per line.]
-        </p>
-        <p class="mono speclist" data-reveal>
-          [node-01 — role / os / hardware]<br>
-          [node-02 — role / os / hardware]<br>
-          [node-03 — role / os / hardware]<br>
-          [network — router / switch / vlans]
+          Work In Progress: 
+          Full report of a complete and replicatable SIEM HOME lab.
         </p>
       </div>
     </section>
 
-    <section class="panel outro" id="contact">
+    <section class="panel outro" id="outro">
       <!-- one pane: flies up from below as a speck, grows to ~45% of the
            screen, its characters loading in sequentially on arrival -->
       <div class="load-box">
-        <p class="mono kicker">№ 005 — [CONTACT]</p>
-        <h2 class="display"><em>[Closing]</em><br>[statement.]</h2>
+        <p class="mono kicker">№ 006 — [CONTACT]</p>
+        <h2 class="display">[Contact Links]</h2>
+        <br>
         <p class="mono contact-links">
-          <a href="#">[github]</a>
-          <a href="#">[email]</a>
-          <a href="#">[elsewhere]</a>
+          <a href="https://github.com/chasssis" target="_blank" rel="noopener noreferrer">[github]</a>
+          <a href="mailto:cstevens0005@gmail.com">[email]</a>
+          <a href="https://www.linkedin.com/in/charlestevens/" target="_blank" rel="noopener noreferrer">[linkedin]</a>
+          <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">[elsewhere]</a>
         </p>
+        <br>
         <p class="mono dim">lenis · gsap scrolltrigger · three.js · one fragment shader</p>
       </div>
     </section>
@@ -139,6 +177,6 @@
       "integrity": { "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk" }
     }
   </script>
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=readability-1"></script>
 </body>
 </html>
