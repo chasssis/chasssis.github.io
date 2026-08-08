@@ -561,7 +561,23 @@ const view = {
 // the scrub timeline always runs — it maps 1:1 to scroll input, so it isn't
 // the autonomous motion that prefers-reduced-motion asks us to remove
 // (idle spin, twinkle, and meteors are gated instead, via t = 0)
-{
+//
+// two choreographies: the wide framing offsets every subject sideways to
+// clear the text columns; a portrait phone has ~1/3 the horizontal FOV, so
+// those offsets shove the subjects off-frame. the narrow variant looks
+// straight at each subject and stands further back so it fits the frame.
+// matchMedia rebuilds the timeline (and its ScrollTrigger) on breakpoint flips.
+const mm = gsap.matchMedia();
+mm.add({ narrow: "(max-width: 640px)", wide: "(min-width: 641px)" }, (ctx) => {
+  const { narrow } = ctx.conditions;
+  // rebuilt tweens capture their start values from `view` — reset the pose
+  // so a mid-scroll breakpoint flip doesn't bake a stale camera in
+  Object.assign(view, {
+    camX: 0, camY: 0.4, camZ: narrow ? 10 : 7.5,
+    lookX: 0, lookY: 0.4, lookZ: 0,
+    knotSpin: 0, scanP: 0, cell: 9,
+  });
+
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: ".page",
@@ -571,6 +587,53 @@ const view = {
     },
     defaults: { ease: "none" },
   });
+
+  if (narrow) {
+    tl
+      // № 002 bio — same half-orbit, but the look target stays pinned to the
+      // knot: it holds screen-centre while the camera swings around it
+      .to(view, { camX: 4.5, camY: 0.6, camZ: 9.5, lookX: 0, lookY: 0.3, knotSpin: Math.PI * 0.7, duration: 1.0 })
+      .to(view, {
+        camX: -4.5, camY: 1.2, camZ: 9.5,
+        lookX: 0, lookY: 0.4,
+        knotSpin: Math.PI * 1.3,
+        duration: 1.0,
+        ease: "power1.inOut",
+      })
+      .to(view, {
+        camX: 2.5, camY: 2.4, camZ: 10,
+        lookX: 0, lookY: 0.5,
+        knotSpin: Math.PI * 1.7,
+        duration: 1.0,
+        ease: "power1.inOut",
+      })
+      // № 003 netrecon: dead-on at the cluster centre, backed off so the
+      // whole system fits inside the narrow frame
+      .to(view, {
+        camX: 26, camY: 1.5, camZ: 10,
+        lookX: 26, lookY: 0.5, lookZ: -6,
+        knotSpin: Math.PI * 2.2,
+        duration: 0.9,
+        ease: "power1.inOut",
+      })
+      .to(view, { cell: 13, duration: 0.45 }, "<")
+      .to(view, { cell: 9, duration: 0.45 }, "<0.45")
+      .to(view, { scanP: 1, duration: 0.75 })
+      // № 004 homelab: crane straight down the rack's own x — no sideways
+      // offset for a text column that isn't beside it on a phone
+      .to(view, {
+        camX: RACK_X, camY: -4, camZ: -20,
+        lookX: RACK_X, lookY: -9.5, lookZ: RACK_Z,
+        duration: 1.0,
+        ease: "power1.inOut",
+      })
+      .to(view, {
+        camX: 0, camY: -1, camZ: -22,
+        lookX: 0, lookY: -10, lookZ: -70,
+        duration: 0.75,
+      });
+    return;
+  }
 
   tl
     // № 002 bio, three beats — a slow half-orbit that re-seats the knot
@@ -620,7 +683,7 @@ const view = {
       lookX: 0, lookY: -10, lookZ: -70,
       duration: 0.75,
     });
-}
+});
 
 /* ---------------------------------------------------------- render loop */
 const clock = new THREE.Clock();
