@@ -346,6 +346,16 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   transition: border-color 0.3s;
 }
+.inline-link {
+  color: #d8d8d8;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  transition: border-color 0.3s;
+}
+.inline-link:hover,
+.inline-link:focus-visible {
+  border-color: #ffffff;
+}
 .outro a:hover { border-color: var(--white); }
 
 /* reveal machinery — JS wraps words in masked shells and scrubs them in.
