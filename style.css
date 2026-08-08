@@ -292,6 +292,7 @@ body {
   line-height: 0.98;
   letter-spacing: -0.01em;
   color: var(--off-white);
+  white-space: nowrap;
 }
 
 /* the italic words step up to pure white — the only "accent" is brightness */
