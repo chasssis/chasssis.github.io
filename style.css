@@ -405,6 +405,10 @@ body {
     font-size: 0.58rem;
     padding: 0.55rem 0.7rem;
   }
+  .panel:not(.hero):not(.outro) {
+  padding-top: 16vh;
+  padding-bottom: 16vh;
+}
   .site-nav a + a::before { content: none; }
   .site-nav .nav-no { font-size: 0.46rem; }
   .intro-cue {
