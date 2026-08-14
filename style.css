@@ -269,6 +269,36 @@ body {
   50% { transform: translateY(0.18rem); opacity: 1; }
 }
 
+/* hero resume cta — bordered mono chip, rides the intro column down to
+   the contact pane where the actual download link lives */
+.resume-cta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+  padding: 0.72rem 1.1rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--off-white);
+  text-decoration: none;
+  border: 1px solid rgba(232, 232, 232, 0.28);
+  background: rgba(10, 10, 10, 0.55);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.resume-cta .cta-arrow { color: var(--grey-dim); transition: color 180ms ease; }
+.resume-cta:hover,
+.resume-cta:focus-visible {
+  color: var(--white);
+  border-color: var(--white);
+}
+.resume-cta:hover .cta-arrow,
+.resume-cta:focus-visible .cta-arrow { color: var(--white); }
+.resume-cta:focus-visible {
+  outline: 1px solid var(--white);
+  outline-offset: 0.35rem;
+}
+
 .outro {
   position: relative;
   min-height: 100vh;
