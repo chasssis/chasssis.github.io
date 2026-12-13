@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chassis</title>
+  <meta name="description" content="Security projects on a chrome handheld you can pick up and play with, and a few ways to reach chassis.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://chasssis.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="chassis">
+  <meta property="og:url" content="https://chasssis.github.io/">
+  <meta property="og:title" content="chassis">
+  <meta property="og:description" content="Security projects on a chrome handheld you can pick up and play with.">
+  <meta property="og:image" content="https://chasssis.github.io/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The word chassis in chrome ASCII lettering among stars, beside a wire globe.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23000'/><path d='M8 2v12M2.8 5l10.4 6M13.2 5L2.8 11' stroke='%23fff' stroke-width='2'/></svg>">
+  <link rel="preload" href="assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/icons/y2k.png" as="image">
+  <link rel="preload" href="assets/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script>
+    document.documentElement.classList.add("js", "intro");
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+
+  <canvas id="field" aria-hidden="true"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <nav class="rail" aria-label="Sections">
+    <a href="#top">chassis</a>
+    <a href="#repos">repos</a>
+    <a href="#contact">contact</a>
+    <button class="theme" type="button" aria-pressed="false" aria-label="Switch to light theme" title="Switch to light theme"></button>
+  </nav>
+
+  <aside class="now" aria-label="Music" hidden>
+    <button class="now-mute" type="button" aria-pressed="false" aria-label="Mute the music">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/>
+        <path class="on" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.6 3.6a6 6 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <path class="off" d="M11 6l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </button>
+    <input class="now-volume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Volume">
+  </aside>
+
+  <main>
+    <section class="station hero" id="top">
+      <h1>chassis</h1>
+      <p class="scroll-hint" aria-hidden="true">scroll<br>v</p>
+    </section>
+
+    <section class="station repos" id="repos">
+      <h2 class="repos-title">Repos</h2>
+      <ul class="rows" id="repo-list">
+        <li><a href="https://github.com/chasssis" target="_blank" rel="noopener"><span class="key">github</span><span class="value">See every repo on GitHub</span></a></li>
+      </ul>
+      <p class="hint" aria-hidden="true">
+        <span class="for-mouse">Click the buttons, or use the arrow keys with A and B. Drag to turn it over.</span>
+        <span class="for-touch">Tap the buttons or the lower screen.</span>
+      </p>
+    </section>
+
+    <section class="station contact" id="contact">
+      <div class="card">
+        <h2>Get in touch</h2>
+        <ul class="links">
+          <li><a href="mailto:chassis.gh@proton.me" title="chassis.gh@proton.me"><span class="mark" data-icon="mail" aria-hidden="true"></span><span>email</span></a></li>
+          <li><a href="https://github.com/chasssis" target="_blank" rel="noopener" title="github.com/chasssis"><span class="mark" data-icon="github" aria-hidden="true"></span><span>github</span></a></li>
+          <li><a href="https://open.spotify.com/user/ubh1rcgqxfnocoj3y7m74shdh" target="_blank" rel="noopener" title="Spotify profile"><span class="mark" data-icon="spotify" aria-hidden="true"></span><span>spotify</span></a></li>
+        </ul>
+      </div>
+      <footer class="foot">
+        <p class="who"><a href="credits.html">Credits</a></p>
+        <p class="visits" hidden>visits <span class="odometer" role="img" aria-label="0"></span></p>
+      </footer>
+    </section>
+  </main>
+
+  <div class="travel" aria-hidden="true"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
