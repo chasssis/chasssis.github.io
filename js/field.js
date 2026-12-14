@@ -232,6 +232,17 @@ void icon(float index, vec2 q, vec2 c, vec2 size, float turn, float lum, float f
   else if (L > eL) { eL = max(L, 0.55 * fill); eAng = atan(n.y, n.x) + 1.5708; }
 }
 
+// Icons wait in a list and one loop draws them all. Written out as a dozen
+// calls, icon() is copied a dozen times into main, and Windows' shader
+// compiler then takes seconds over the page's first frame.
+const int ICONS = 12;
+vec4 iBox[ICONS];  // centre, size
+vec4 iLook[ICONS]; // index, turn, lum, fill
+void place(int slot, float index, vec2 c, vec2 size, float turn, float lum, float fill) {
+  iBox[slot] = vec4(c, size);
+  iLook[slot] = vec4(index, turn, lum, fill);
+}
+
 // ---- the lettering: a height map lit like polished chrome tube
 float lettering(vec2 q, out float inside, out float glow) {
   inside = 0.0; glow = 0.0;
@@ -308,6 +319,7 @@ void main() {
   wL = 0.0; wAng = 0.0; wCross = 0.0; wSub = 0.0;
   xCore = 0.0; xH = 0.0; xV = 0.0; xGlow = 0.0;
   sL = 0.0; sIn = 0.0; sGlow = 0.0; eL = 0.0; eAng = 0.0;
+  for (int i = 0; i < ICONS; i++) iLook[i] = vec4(0.0);
 
   bool wall;
   float far = tunnel(q, wall);
@@ -337,34 +349,34 @@ void main() {
     z = 1.0 / max(1.0 - uP * 0.92, 0.08);
     float gw = min(0.5, 0.6 * uAspect);
     vec2 gc = vec2(-0.5 * uAspect + gw * 0.59, mix(-0.235, -0.3, wide) + 0.006 * sin(uTime * 0.5));
-    icon(0.0, q, gc * z, vec2(gw / 0.62) * z, 0.0, k0 * (0.62 + 0.18 * sin(q.x * 9.0 - uTime * 0.8)), k0);
+    place(0, 0.0, gc * z, vec2(gw / 0.62) * z, 0.0, k0 * (0.62 + 0.18 * sin(q.x * 9.0 - uTime * 0.8)), k0);
 
     // the big star, upper right and clear of the menu, with a gleam through
     // it: the small, dense weight that balances the globe across the page
     z = 1.0 / max(1.0 - uP * 1.25, 0.08);
     float s8 = 0.42 * small * (0.93 + 0.07 * sin(uTime * 1.15)) * z;
     vec2 c8 = vec2(0.33 * uAspect, 0.2) * z;
-    icon(2.0, q, c8, vec2(s8), 0.05 * sin(uTime * 0.4), k0, k0);
+    place(1, 2.0, c8, vec2(s8), 0.05 * sin(uTime * 0.4), k0, k0);
     glint((q - c8) / gCell, vec2(s8 * 0.43 / gCell.x, s8 * 0.43 / gCell.y), 0.8 * v0);
 
     // its companion, the four-petal cross, turning slowly: the two read as one group
     z = 1.0 / max(1.0 - uP * 0.8, 0.08);
     // (a tall screen has no room beside the star, so there it is left out)
     vec2 c5 = vec2(min(0.33 * uAspect + 0.15 * small, 0.5 * uAspect - 0.1 * small), 0.2 - 0.14 * small);
-    icon(5.0, q, c5 * z, vec2(0.16 * small) * z, uTime * 0.1, k0 * wide, k0 * wide);
+    place(2, 5.0, c5 * z, vec2(0.16 * small) * z, uTime * 0.1, k0 * wide, k0 * wide);
 
     // rings around the word "scroll"
     z = 1.0 / max(1.0 - uP * 2.4, 0.08);
     float rt = 420.0 * uPx;
     vec2 rc = vec2(0.0, -0.5 + 50.0 * uPx + 0.0915 * rt);
-    icon(4.0, q, rc * z, vec2(rt) * z, 0.0, v0 * (0.5 + 0.14 * sin(uTime * 1.3)), v0 * 0.5);
+    place(3, 4.0, rc * z, vec2(rt) * z, 0.0, v0 * (0.5 + 0.14 * sin(uTime * 1.3)), v0 * 0.5);
 
     // and now and then a shooting star crosses the top of the sky, under the menu
     float ph = fract(uTime / 11.0) / 0.17;
     if (ph < 1.0) {
       vec2 sc = vec2(mix(0.5 * uAspect + 0.16, -0.5 * uAspect - 0.16, ph), mix(0.36, 0.29, ph));
       float sv = v0 * sin(ph * 3.14159);
-      icon(1.0, q, sc, vec2(0.26 * small), -0.13, sv, sv);
+      place(4, 1.0, sc, vec2(0.26 * small), -0.13, sv, sv);
     }
   }
 
@@ -376,23 +388,23 @@ void main() {
     z = 1.0 / max(1.0 - off * 1.4, 0.2);
     float rh = min(0.86 / 0.477, 1.5 * uAspect / 0.637);
     float beat = 0.34 + 0.12 * sin(length(q) * 26.0 - uTime * 1.4);
-    icon(3.0, q, (vec2(-0.0255, 0.039) * rh + vec2(0.0, 0.012)) * z, vec2(rh) * z, 0.0, v1 * beat, v1 * beat * 0.8);
+    place(5, 3.0, (vec2(-0.0255, 0.039) * rh + vec2(0.0, 0.012)) * z, vec2(rh) * z, 0.0, v1 * beat, v1 * beat * 0.8);
 
     float low = mix(0.76, 1.0, wide); // the corners are tight on a tall screen
 
     // the atom, upper left, turning: large, but all thin line
     z = 1.0 / max(1.0 - off * 1.1, 0.2);
-    icon(9.0, q, vec2(-0.5 * uAspect + 0.27 * small, mix(0.385, 0.17, wide)) * z, vec2(0.68 * small * low) * z, uTime * 0.06, v1, v1);
+    place(6, 9.0, vec2(-0.5 * uAspect + 0.27 * small, mix(0.385, 0.17, wide)) * z, vec2(0.68 * small * low) * z, uTime * 0.06, v1, v1);
 
     // a pair of crossed orbits, lower right: line like the atom, and smaller
     z = 1.0 / max(1.0 - off * 0.8, 0.2);
     vec2 c12 = vec2(0.5 * uAspect - 0.25 * small, mix(-0.355, -0.25, wide) + 0.006 * sin(uTime * 0.45 + 1.0));
-    icon(12.0, q, c12 * z, vec2(0.54 * small * low) * z, 0.0, v1, v1);
+    place(7, 12.0, c12 * z, vec2(0.54 * small * low) * z, 0.0, v1, v1);
 
     // the ringed planet, its small neighbour, on the line from the atom to the orbits
     z = 1.0 / max(1.0 - off * 1.7, 0.2);
     vec2 c10 = c12 + mix(vec2(-0.3, 0.0), vec2(-0.13, 0.25), wide) * small;
-    icon(10.0, q, c10 * z, vec2(0.36 * small * low) * z, 0.0, v1, v1);
+    place(8, 10.0, c10 * z, vec2(0.36 * small * low) * z, 0.0, v1, v1);
   }
 
   // ---- the last station
@@ -411,14 +423,16 @@ void main() {
       vec2 ts = open / vec2(0.5351, 0.1562);
       vec2 oc = 0.5 * (uQuiet.xy + uQuiet.zw) + vec2(0.002, 0.0) * ts;
       oc.y = (oc.y + 0.1) * tilt - 0.1 - 0.16 * k;
-      icon(16.0, q, oc * near, ts * vec2(near, near * tilt), 0.0, vf, vf);
+      place(9, 16.0, oc * near, ts * vec2(near, near * tilt), 0.0, vf, vf);
     }
 
     // in the corners, where a wide screen has room for them
     float k2 = v2 * quiet * smoothstep(0.8, 1.15, uAspect);
-    icon(11.0, q, vec2(0.5 * uAspect - 0.24, 0.31 + 0.008 * sin(uTime * 0.6)) * z2, vec2(0.526) * z2, 0.0, k2, k2);
-    icon(13.0, q, vec2(-0.5 * uAspect + 0.25, -0.33) * z2, vec2(0.465) * z2, 0.0, k2, k2);
+    place(10, 11.0, vec2(0.5 * uAspect - 0.24, 0.31 + 0.008 * sin(uTime * 0.6)) * z2, vec2(0.526) * z2, 0.0, k2, k2);
+    place(11, 13.0, vec2(-0.5 * uAspect + 0.25, -0.33) * z2, vec2(0.465) * z2, 0.0, k2, k2);
   }
+
+  for (int i = 0; i < ICONS; i++) icon(iLook[i].x, q, iBox[i].xy, iBox[i].zw, iLook[i].y, iLook[i].z, iLook[i].w);
 
   float mInside, mGlow;
   float m = lettering(q, mInside, mGlow);
